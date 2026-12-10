@@ -55,10 +55,10 @@ clusterGroup:
   name: hub
   isHubCluster: true
   namespaces:
-    open-cluster-management:
+    # open-cluster-management:
     vault:
-    qtodo:
-    qtodo-db:
+    # qtodo:
+    # qtodo-db:
     external-secrets-operator:
       operatorGroup: true
       targetNamespaces: []
@@ -137,16 +137,16 @@ clusterGroup:
     # openshift-pipelines
     #
     # Red Hat Advanced Cluster Security (RHACS/StackRox) - Uncomment to enable
-    stackrox:
-      operatorGroup: true
-      labels:
-        openshift.io/cluster-monitoring: "true"
+    # stackrox:
+    #   operatorGroup: true
+    #   labels:
+    #     openshift.io/cluster-monitoring: "true"
   subscriptions:
-    acm:
-      name: advanced-cluster-management
-      namespace: open-cluster-management
-      channel: release-2.16
-      catalogSource: redhat-operators
+    # acm:
+    #   name: advanced-cluster-management
+    #   namespace: open-cluster-management
+    #   channel: release-2.16
+    #   catalogSource: redhat-operators
     eso:
       name: openshift-external-secrets-operator
       namespace: external-secrets-operator
@@ -173,21 +173,21 @@ clusterGroup:
       namespace: zero-trust-workload-identity-manager
       channel: stable-v1
       catalogSource: redhat-marketplace
-    compliance-operator:
-      name: compliance-operator
-      namespace: openshift-compliance
-      channel: stable
-      catalogSource: redhat-marketplace
-      config:
-        nodeSelector:
-          node-role.kubernetes.io/worker: ""
+    # compliance-operator:
+    #   name: compliance-operator
+    #   namespace: openshift-compliance
+    #   channel: stable
+    #   catalogSource: redhat-marketplace
+    #   config:
+    #     nodeSelector:
+    #       node-role.kubernetes.io/worker: ""
     #
     # ACS Operator Subscription (Uncomment to enable)
-    rhacs-operator:
-      name: rhacs-operator
-      namespace: openshift-operators
-      channel: stable
-      source: redhat-operators
+    # rhacs-operator:
+    #   name: rhacs-operator
+    #   namespace: openshift-operators
+    #   channel: stable
+    #   source: redhat-operators
     #
     # Storage and Registry operator subscriptions
     # Required for RHTPA, QUAY, and Network Observability (provides NooBaa object storage backend)
@@ -243,7 +243,7 @@ clusterGroup:
     - '/overrides/values-{{ $.Values.global.clusterPlatform }}.yaml'
     - '/overrides/values-{{ $.Values.global.clusterVersion }}-{{ $.Values.clusterGroup.name }}.yaml'
     - '/overrides/values-vault-jwt.yaml'
-    - '/overrides/values-vault-quay-federation.yaml'
+    # - '/overrides/values-vault-quay-federation.yaml'
   # sharedValueFiles is a flexible mechanism that will add the listed valuefiles to every app defined in the
   # applications section. We intend this to supplement and possibly even replace previous "magic" mechanisms, though
   # we do not at present have a target date for removal.
@@ -261,35 +261,35 @@ clusterGroup:
   #   - '/overrides/values-{{ $.Values.global.hubClusterDomain }}.yaml'
   #   - '/overrides/values-{{ $.Values.global.localClusterDomain }}.yaml'
   applications:
-    ztvp-certificates:
-      name: ztvp-certificates
-      namespace: openshift-config
-      argoProject: hub
-      path: charts/ztvp-certificates
-      annotations:
-        argocd.argoproj.io/sync-wave: "21"
+    # ztvp-certificates:
+    #   name: ztvp-certificates
+    #   namespace: openshift-config
+    #   argoProject: hub
+    #   path: charts/ztvp-certificates
+    #   annotations:
+    #     argocd.argoproj.io/sync-wave: "21"
       # Ignore the ACM-replicated policy in local-cluster namespace
       # ACM automatically creates policy replicas with name pattern: <source-ns>.<policy-name>
-      ignoreDifferences:
-        - group: policy.open-cluster-management.io
-          kind: Policy
-          name: openshift-config.ztvp-certificates-distribution
-          namespace: local-cluster
-          jsonPointers:
-            - /
+      # ignoreDifferences:
+      #   - group: policy.open-cluster-management.io
+      #     kind: Policy
+      #     name: openshift-config.ztvp-certificates-distribution
+      #     namespace: local-cluster
+      #     jsonPointers:
+      #       - /
       # Use extraValueFiles for complex nested structures like additionalCertificates
       # The validated patterns framework only processes 'overrides' as --set parameters
       # Edit /overrides/values-ztvp-certificates.yaml to configure:
       #   - Additional CA certificates (additionalCertificates array)
       #   - Automatic rollout restart for consuming applications
-      extraValueFiles:
-        - '/overrides/values-ztvp-certificates.yaml'
-        - '/overrides/values-ztvp-certificates-{{ $.Values.global.clusterPlatform }}.yaml'
-      overrides:
+      # extraValueFiles:
+      #   - '/overrides/values-ztvp-certificates.yaml'
+      #   - '/overrides/values-ztvp-certificates-{{ $.Values.global.clusterPlatform }}.yaml'
+      # overrides:
         # Disable Job TTL to prevent ArgoCD OutOfSync when Kubernetes deletes completed Jobs
         # The initial Job runs once during first sync; CronJob handles ongoing extraction
-        - name: debug.keepFailedJobs
-          value: "true"
+        # - name: debug.keepFailedJobs
+        #   value: "true"
         
         # Enable verbose logging for troubleshooting (uncomment if needed)
         # - name: debug.verbose
@@ -302,18 +302,18 @@ clusterGroup:
         # Disabled for now - using auto-detection only
         # - name: customCA.secretRef.enabled
         #   value: "true"
-        - name: customCA.secretRef.name
-          value: custom-ca-bundle
-        - name: customCA.secretRef.namespace
-          value: openshift-config
-        - name: customCA.secretRef.key
-          value: ca.crt
+        # - name: customCA.secretRef.name
+        #   value: custom-ca-bundle
+        # - name: customCA.secretRef.namespace
+        #   value: openshift-config
+        # - name: customCA.secretRef.key
+        #   value: ca.crt
         
         # Automatic rollout configuration (simple overrides work fine)
-        - name: rollout.enabled
-          value: "true"
-        - name: rollout.strategy
-          value: labeled
+        # - name: rollout.enabled
+        #   value: "true"
+        # - name: rollout.strategy
+        #   value: labeled
         
         # Node-level image pull trust for kubelet
         # Required when pulling images from registries behind the cluster ingress
@@ -326,49 +326,49 @@ clusterGroup:
         
         # Note: additionalCertificates (complex nested array) temporarily disabled
         # Need to find proper way to pass complex structures in Validated Patterns
-    acm:
-      name: acm
-      namespace: open-cluster-management
-      argoProject: hub
-      chart: acm
-      chartVersion: 0.2.*
-      annotations:
-        argocd.argoproj.io/sync-wave: "5"
-      ignoreDifferences:
-        - group: internal.open-cluster-management.io
-          kind: ManagedClusterInfo
-          jsonPointers:
-            - /spec/loggingCA
+    # acm:
+    #   name: acm
+    #   namespace: open-cluster-management
+    #   argoProject: hub
+    #   chart: acm
+    #   chartVersion: 0.2.*
+    #   annotations:
+    #     argocd.argoproj.io/sync-wave: "5"
+    #   ignoreDifferences:
+    #     - group: internal.open-cluster-management.io
+    #       kind: ManagedClusterInfo
+    #       jsonPointers:
+    #         - /spec/loggingCA
       # We override the secret store because we are not provisioning clusters
-      overrides:
-        - name: global.secretStore.backend
-          value: none
-    acm-managed-clusters:
-      name: acm-managed-clusters
-      argoProject: hub
-      path: charts/acm-managed-clusters
-      annotations:
-        argocd.argoproj.io/sync-wave: "10"
-      ignoreDifferences:
-        - group: cluster.open-cluster-management.io
-          kind: ManagedCluster
-          jsonPointers:
-            - /metadata/labels/cloud
-            - /metadata/labels/vendor
-    compliance-scanning:
-      name: compliance-scanning
-      namespace: openshift-compliance
-      annotations:
-        argocd.argoproj.io/sync-wave: '1'
-      argoProject: hub
-      chart: ocp-compliance-scanning
-      chartVersion: 0.0.*
-      overrides:
+      # overrides:
+      #   - name: global.secretStore.backend
+      #     value: none
+    # acm-managed-clusters:
+    #   name: acm-managed-clusters
+    #   argoProject: hub
+    #   path: charts/acm-managed-clusters
+    #   annotations:
+    #     argocd.argoproj.io/sync-wave: "10"
+    #   ignoreDifferences:
+    #     - group: cluster.open-cluster-management.io
+    #       kind: ManagedCluster
+    #       jsonPointers:
+    #         - /metadata/labels/cloud
+    #         - /metadata/labels/vendor
+    # compliance-scanning:
+    #   name: compliance-scanning
+    #   namespace: openshift-compliance
+    #   annotations:
+    #     argocd.argoproj.io/sync-wave: '1'
+    #   argoProject: hub
+    #   chart: ocp-compliance-scanning
+    #   chartVersion: 0.0.*
+    #   overrides:
         # Disable unused PVC - compliance operator creates its own PVCs per scan
         # via rawResultStorage in scan-setting.yaml. The explicit PVC causes
         # ArgoCD 'Progressing' status on storage with WaitForFirstConsumer mode.
-        - name: compliance.storage.enabled
-          value: "false"
+        # - name: compliance.storage.enabled
+        #   value: "false"
     vault:
       name: vault
       namespace: vault
@@ -533,6 +533,9 @@ clusterGroup:
       namespace: keycloak-system
       argoProject: hub
       path: charts/rh-keycloak
+      overrides:
+        - name: qtodo.enabled
+          value: "false"
       extraValueFiles:
         - /overrides/values-keycloak-network-policy.yaml
       annotations:
@@ -566,40 +569,40 @@ clusterGroup:
       overrides:
         - name: spire.clusterName
           value: hub
-    qtodo-db:
-      name: qtodo-db
-      namespace: qtodo-db
-      argoProject: hub
-      path: charts/qtodo-db
-      annotations:
-        argocd.argoproj.io/sync-wave: "37"
+    # qtodo-db:
+    #   name: qtodo-db
+    #   namespace: qtodo-db
+    #   argoProject: hub
+    #   path: charts/qtodo-db
+    #   annotations:
+    #     argocd.argoproj.io/sync-wave: "37"
       # Uncomment together with app.udn.enabled on qtodo to isolate
       # PostgreSQL on a shared secondary UDN
       # overrides:
       #   - name: udn.enabled
       #     value: "true"
-    qtodo:
-      name: qtodo
-      namespace: qtodo
-      argoProject: hub
-      path: charts/qtodo
-      annotations:
-        argocd.argoproj.io/sync-wave: "38"
-      ignoreDifferences:
-        - kind: ServiceAccount
-          jqPathExpressions:
-            - .imagePullSecrets[]|select(.name | contains("-dockercfg-"))
-      overrides:
-        - name: app.oidc.enabled
-          value: "true"
-        - name: app.spire.enabled
-          value: "true"
-        - name: app.vault.url
-          value: https://vault.vault.svc.cluster.local:8200
-        - name: app.vault.role
-          value: qtodo
-        - name: app.vault.secretPath
-          value: secret/data/apps/qtodo/qtodo-db
+    # qtodo:
+    #   name: qtodo
+    #   namespace: qtodo
+    #   argoProject: hub
+    #   path: charts/qtodo
+    #   annotations:
+    #     argocd.argoproj.io/sync-wave: "38"
+    #   ignoreDifferences:
+    #     - kind: ServiceAccount
+    #       jqPathExpressions:
+    #         - .imagePullSecrets[]|select(.name | contains("-dockercfg-"))
+    #   overrides:
+    #     - name: app.oidc.enabled
+    #       value: "true"
+    #     - name: app.spire.enabled
+    #       value: "true"
+    #     - name: app.vault.url
+    #       value: https://vault.vault.svc.cluster.local:8200
+    #     - name: app.vault.role
+    #       value: qtodo
+    #     - name: app.vault.secretPath
+    #       value: secret/data/apps/qtodo/qtodo-db
         # Secure Supply Chain: when global.registry.enabled=true the chart
         # automatically derives the image from global.registry.domain/repository.
         # No override needed here.
@@ -677,66 +680,66 @@ clusterGroup:
     #    #   value: "true"
     #
     # ACS Central Services
-    acs-central:
-      name: acs-central-services
-      namespace: stackrox
-      argoProject: hub
-      path: charts/acs-central
-      overrides:
+    # acs-central:
+    #   name: acs-central-services
+    #   namespace: stackrox
+    #   argoProject: hub
+    #   path: charts/acs-central
+    #   overrides:
     # Uncomment and set if you need a specific StorageClass:
     #    - name: central.persistence.storageClass
     #      value: gp3-csi # Example for AWS
-        - name: central.exposure.route.enabled
-          value: "true"
-        - name: central.exposure.route.reencrypt.host
-          value: "central.{{ $.Values.global.localClusterDomain }}"
-        - name: integration.keycloak.enabled
-          value: "true"
-        - name: integration.keycloak.realm
-          value: "ztvp"
-        - name: integration.keycloak.clientId
-          value: "acs-central"
+        # - name: central.exposure.route.enabled
+        #   value: "true"
+        # - name: central.exposure.route.reencrypt.host
+        #   value: "central.{{ $.Values.global.localClusterDomain }}"
+        # - name: integration.keycloak.enabled
+        #   value: "true"
+        # - name: integration.keycloak.realm
+        #   value: "ztvp"
+        # - name: integration.keycloak.clientId
+        #   value: "acs-central"
         # Must match acs-secured-cluster clusterName (CRS registration name)
-        - name: clusterName
-          value: hub
+        # - name: clusterName
+        #   value: hub
     # ACS to scan images stored in Quay (Uncomment to enable)
     #    - name: integration.quay.enabled
     #      value: "true"
     #    - name: integration.quay.url
     #      value: "quay-quay-enterprise.apps.{{ .Values.global.domain }}"
-      extraValueFiles:
-        - /values-global.yaml
-        - /values-{{ .Values.global.pattern }}-hub.yaml
-      ignoreDifferences:
-        - group: platform.stackrox.io
-          kind: Central
-          jsonPointers:
-            - /spec/scanner/scannerComponent
-      annotations:
-        argocd.argoproj.io/sync-wave: "41"
+      # extraValueFiles:
+      #   - /values-global.yaml
+      #   - /values-{{ .Values.global.pattern }}-hub.yaml
+      # ignoreDifferences:
+      #   - group: platform.stackrox.io
+      #     kind: Central
+      #     jsonPointers:
+      #       - /spec/scanner/scannerComponent
+      # annotations:
+      #   argocd.argoproj.io/sync-wave: "41"
 
     # ACS Secured Cluster
-    acs-secured-cluster:
-      name: acs-secured-cluster
-      namespace: stackrox
-      argoProject: hub
-      path: charts/acs-secured-cluster
-      overrides:
-        - name: clusterName
-          value: hub
-      extraValueFiles:
-        - /values-global.yaml
-        - /values-{{ .Values.global.pattern }}-hub.yaml
-      annotations:
-        argocd.argoproj.io/sync-wave: "46"
+    # acs-secured-cluster:
+    #   name: acs-secured-cluster
+    #   namespace: stackrox
+    #   argoProject: hub
+    #   path: charts/acs-secured-cluster
+    #   overrides:
+    #     - name: clusterName
+    #       value: hub
+    #   extraValueFiles:
+    #     - /values-global.yaml
+    #     - /values-{{ .Values.global.pattern }}-hub.yaml
+    #   annotations:
+    #     argocd.argoproj.io/sync-wave: "46"
     # ACS Policies
-    acs-policies:
-      name: acs-policies
-      namespace: stackrox
-      argoProject: hub
-      path: charts/acs-policies
-      annotations:
-        argocd.argoproj.io/sync-wave: "51"
+    # acs-policies:
+    #   name: acs-policies
+    #   namespace: stackrox
+    #   argoProject: hub
+    #   path: charts/acs-policies
+    #   annotations:
+    #     argocd.argoproj.io/sync-wave: "51"
   argoCD:
     resourceHealthChecks:
       - check: |
@@ -820,13 +823,13 @@ clusterGroup:
     # The default schedule is every 10 minutes: imperative.schedule
     # Total timeout of all jobs is 1h: imperative.activeDeadlineSeconds
     # imagePullPolicy is set to always: imperative.imagePullPolicy
-    jobs:
+    jobs: []  
     # Vault identity tokens for short-lived Quay robot tokens.
     # No-op unless global.registry.quayTokenGenerator.enabled is true.
     # Configuration: overrides/values-vault-quay-federation.yaml
-    - name: configure-vault-quay-federation
-      playbook: ansible/configure-vault-quay-federation.yaml
-      timeout: 900
+    # - name: configure-vault-quay-federation
+    #   playbook: ansible/configure-vault-quay-federation.yaml
+    #   timeout: 900
   managedClusterGroups: {}
   # This configuration can be used for use cases Pipeline/Secure Supply Chain
   #  devel:
